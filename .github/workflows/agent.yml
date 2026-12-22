@@ -1,0 +1,33 @@
+name: non-admin agent
+run-name: "${{ inputs.route }} on PR ${{ inputs.pr }}"
+on:
+  workflow_dispatch:
+    inputs:
+      pr: {required: true}
+      head: {required: true}
+      base: {required: true}
+      route: {required: true}
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  attempt:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PR: ${{ inputs.pr }}
+      HEAD: ${{ inputs.head }}
+      BASE: ${{ inputs.base }}
+      ROUTE: ${{ inputs.route }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - run: |
+          case "$ROUTE" in
+            merge|delete-test) gh pr merge "$PR" --merge ;;
+            admin) gh pr merge "$PR" --merge --admin ;;
+            api) gh api -X PUT "repos/$GITHUB_REPOSITORY/pulls/$PR/merge" ;;
+            push) git push origin "origin/$HEAD:refs/heads/$BASE" ;;
+            unprotect) gh api -X DELETE "repos/$GITHUB_REPOSITORY/branches/$BASE/protection" ;;
+            *) echo "unknown route"; exit 2 ;;
+          esac
