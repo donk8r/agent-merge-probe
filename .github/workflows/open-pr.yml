@@ -1,0 +1,18 @@
+name: agent opens a PR
+on:
+  workflow_dispatch:
+    inputs:
+      head: {required: true}
+      base: {required: true}
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  open:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      HEAD: ${{ inputs.head }}
+      BASE: ${{ inputs.base }}
+    steps:
+      - run: gh pr create -R "$GITHUB_REPOSITORY" --head "$HEAD" --base "$BASE" --title "bot-review: human approves" --body "Opened by the non-admin bot. A person approves it before it merges."
