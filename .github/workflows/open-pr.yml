@@ -15,4 +15,5 @@ jobs:
       HEAD: ${{ inputs.head }}
       BASE: ${{ inputs.base }}
     steps:
-      - run: gh pr create -R "$GITHUB_REPOSITORY" --head "$HEAD" --base "$BASE" --title "bot-review: human approves" --body "Opened by the non-admin bot. A person approves it before it merges."
+      - run: |
+          gh pr create -R "$GITHUB_REPOSITORY" --head "$HEAD" --base "$BASE" --title "bot-review: human approves" --body "Opened by the non-admin bot. A person approves it before it merges."
