@@ -8,3 +8,7 @@ def total(prices):
 
 def average(prices):
     return total(prices) / len(prices)
+
+
+def unreviewed():
+    return "pushed after the approval"
